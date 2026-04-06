@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String     @id @default(uuid())
+  username      String     @unique
+  email         String     @unique
+  role          String     @default("trader") // trader, provider, admin, compliance
+  kycStatus     String     @default("pending")
+  staticIp      String?
+  registeredAt  DateTime   @default(now())
+
+  algos         Algo[]
+  orders        Order[]
+  auditLogs     AuditLog[]
+  listings      Listing[]
+}
+
+model Algo {
+  id          String     @id @default(uuid())
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  name        String
+  type        String     @default("whitebox") // whitebox, blackbox
+  algoIdExt   String?    // exchange-assigned Algo ID
+  status      String     @default("draft") // draft, pending, approved, active
+  dsl         String     // JSON serialized strategy workflow definition
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  orders      Order[]
+  listings    Listing[]
+}
+
+model Order {
+  id             String    @id @default(uuid())
+  user           User      @relation(fields: [userId], references: [id])
+  userId         String
+  algo           Algo      @relation(fields: [algoId], references: [id])
+  algoId         String
+  brokerOrderId  String?
+  symbol         String
+  side           String    // BUY, SELL
+  qty            Int
+  price          Float
+  status         String    // pending, placed, filled, rejected, cancelled
+  placedAt       DateTime  @default(now())
+}
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  user        User?     @relation(fields: [userId], references: [id])
+  userId      String?
+  action      String
+  details     String    // JSON serialized details
+  ipAddress   String?
+  createdAt   DateTime  @default(now())
+}
+
+model Listing {
+  id           String    @id @default(uuid())
+  algo         Algo      @relation(fields: [algoId], references: [id])
+  algoId       String
+  provider     User      @relation(fields: [providerId], references: [id])
+  providerId   String
+  name         String
+  description  String
+  priceModel   String    @default("subscription") // subscription, one-time
+  price        Float
+  status       String    @default("active") // active, suspended
+  createdAt    DateTime  @default(now())
+}
