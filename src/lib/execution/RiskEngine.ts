@@ -9,7 +9,7 @@ export class RiskEngine {
    */
   public async validateOrder(order: OrderRequest, staticIp: string): Promise<{ valid: boolean; reason?: string }> {
     // 1. Static IP Address Check (Mocking a database verify)
-    const user = await prisma.user.findUnique({ where: { id: order.userId }, select: { staticIp: true } });
+    const user = await (prisma.user.findUnique as any)({ where: { id: order.userId }, select: { staticIp: true } });
     
     // In production, user.staticIp should exactly match the request remote ip
     // We bypass this for dev unless staticIp is strictly specified
@@ -25,7 +25,7 @@ export class RiskEngine {
     }
 
     // 3. OPS (Orders per second) Limiter Check
-    const recentOrders = await prisma.order.count({
+    const recentOrders = await (prisma.order.count as any)({
       where: {
         userId: order.userId,
         placedAt: {

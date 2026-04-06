@@ -11,9 +11,9 @@ export async function POST(request: Request) {
     let userId = (session?.user as any)?.id;
     
     if (!userId) {
-      let defaultUser = await prisma.user.findFirst();
+      let defaultUser = await (prisma.user.findFirst as any)();
       if (!defaultUser) {
-        defaultUser = await prisma.user.create({
+        defaultUser = await (prisma.user.create as any)({
           data: {
             username: "DemoUser",
             email: "demo@example.com",

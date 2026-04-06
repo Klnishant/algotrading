@@ -20,7 +20,7 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email) return null;
         
         // Find user by email
-        const user = await prisma.user.findUnique({
+        const user = await (prisma.user.findUnique as any)({
           where: { email: credentials.email }
         });
 

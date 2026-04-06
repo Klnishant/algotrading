@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     
     if (!userId) {
       // Fallback for dev/mock
-      const defaultUser = await prisma.user.findFirst();
+      const defaultUser = await (prisma.user.findFirst as any)();
       if (!defaultUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       userId = defaultUser.id;
     }
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
     let userId = (session?.user as any)?.id;
     
     if (!userId) {
-      const defaultUser = await prisma.user.findFirst();
+      const defaultUser = await (prisma.user.findFirst as any)();
       if (!defaultUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       userId = defaultUser.id;
     }
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const limit = Number(searchParams.get('limit')) || 50;
 
-    const orders = await prisma.order.findMany({
+    const orders = await (prisma.order.findMany as any)({
       where: { userId },
       orderBy: { placedAt: 'desc' },
       take: limit

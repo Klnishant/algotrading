@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 
     // SEBI check: only show 'active' strategies, meaning they have passed platform/exchange 
     // checks and the provider is KYC'd
-    const listings = await prisma.listing.findMany({
+    const listings = await (prisma.listing.findMany as any)({
       where: { status: 'active' },
       include: {
         algo: {
@@ -47,14 +47,14 @@ export async function POST(request: Request) {
     let userId = (session?.user as any)?.id;
     
     if (!userId) {
-      const defaultUser = await prisma.user.findFirst();
+      const defaultUser = await (prisma.user.findFirst as any)();
       if (!defaultUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       userId = defaultUser.id;
     }
 
-    const { listingId } = await request.json();
+    const { listingId } = (await request.json()) as { listingId: string };
 
-    const listing = await prisma.listing.findUnique({
+    const listing = await (prisma.listing.findUnique as any)({
       where: { id: listingId }
     });
 
